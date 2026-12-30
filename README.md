@@ -19,7 +19,7 @@ So , It was developed to a brand new web application for 1st year General Engine
 > - **Now uses 8 years of minimum scores** (2561-2568) with new year weights. The old version (`main_calculator.py`) uses the same data
 > - **Still calculated in Python** : numbers are in `data.py` and formulas are in `calculator.py`
 >
-> To try it on your computer, run `python -m http.server 8000` inside `new_version` , then open http://localhost:8000
+> To try it on your computer, run `streamlit run streamlit_app.py` (new version is the first page, old version is at `/old`)
 
 ## 💡Easier ways to use this app via Google Sheets
 - This is example of Google Sheets calculator screen

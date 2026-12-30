@@ -197,6 +197,8 @@
     background: var(--maroon); color: #fff; text-decoration: none;
     transition: transform .25s;
   }
+  .in-streamlit .more { padding-bottom: 88px; }
+  .in-streamlit .dock { padding-bottom: 58px; } /* Streamlit Cloud puts its badges over the bottom right corner */
   .dock[data-hidden] { transform: translateY(110%); visibility: hidden; }
   .dock small { display: block; font-size: .875rem; line-height: 1.4; color: var(--pink-text); }
   .dock b { display: block; font: 600 1.0625rem/1.4 var(--display); }
@@ -370,8 +372,8 @@
 
   <footer>
     <ul>
-      <li><a href="https://github.com/NuBFightForMyDream/Intania_Department_Calculator_2026/blob/main/Multiplier%20Intania%20Department.jpg" data-en="Course weight table from ESC">ตารางน้ำหนักวิชาจาก กวศ.</a></li>
-      <li><a href="https://github.com/NuBFightForMyDream/Intania_Department_Calculator_2026" data-en="Code on GitHub">โค้ดบน GitHub</a></li>
+      <li><a target="_blank" rel="noopener" href="https://github.com/NuBFightForMyDream/Intania_Department_Calculator_2026/blob/main/Multiplier%20Intania%20Department.jpg" data-en="Course weight table from ESC">ตารางน้ำหนักวิชาจาก กวศ.</a></li>
+      <li><a target="_blank" rel="noopener" href="https://github.com/NuBFightForMyDream/Intania_Department_Calculator_2026" data-en="Code on GitHub">โค้ดบน GitHub</a></li>
     </ul>
     <p>Copyright © 2025 NuBFightForMyDream (Chatrphol), All rights reserved. <span data-en="Thanks to the classical version that started it all.">ขอบคุณเวอร์ชัน classical ที่เป็นต้นแบบ</span></p>
   </footer>
@@ -384,8 +386,11 @@
 
 <script>
 /* ===== Links to the other versions. Leave a url empty to hide its link. ===== */
+// streamlit_app.py puts every file inside the page as window.BUNDLE. On an ordinary web host there is no BUNDLE and files are fetched.
+const BUNDLE = window.BUNDLE;
+
 const VERSIONS = [
-  { th: 'เวอร์ชันเก่า', en: 'Old version', url: 'https://intaniadepartmentcalculator-nine2general.streamlit.app/' }, // Streamlit app (main_calculator.py)
+  { th: 'เวอร์ชันเก่า', en: 'Old version', url: BUNDLE?.old_version_url ?? 'https://intaniadepartmentcalculator-nine2general.streamlit.app/old' }, // Streamlit app (main_calculator.py)
   { th: 'เวอร์ชัน classical', en: 'Classical version', url: 'https://intania-department-calculator.vercel.app/' },
 ];
 
@@ -405,13 +410,14 @@ async function retry(load, tries = 3) {
 
 async function startPython() {
   const read = async name => {
+    if (BUNDLE) return BUNDLE[name];
     const response = await fetch(name, { cache: 'no-cache' }); // an edited .py shows up on the next refresh
     if (!response.ok) throw new Error(`${name}: ${response.status}`);
     return response.text();
   };
   const [{ loadMicroPython }, data, formulas] = await Promise.all([
-    retry(() => import('./vendor/micropython/micropython.mjs')), retry(() => read('data.py')), retry(() => read('calculator.py'))]);
-  const python = await retry(() => loadMicroPython());
+    retry(() => import(BUNDLE?.['micropython.mjs'] ?? './vendor/micropython/micropython.mjs')), retry(() => read('data.py')), retry(() => read('calculator.py'))]);
+  const python = await retry(() => loadMicroPython(BUNDLE ? { url: BUNDLE['micropython.wasm'] } : {}));
   python.FS.writeFile('data.py', data);
   python.FS.writeFile('calculator.py', formulas);
   calculator = python.pyimport('calculator');
@@ -429,11 +435,11 @@ function showProblem(error) {
   $('dream-name').textContent = '';
   $('verdict').textContent = t('เปิดเครื่องคำนวณไม่ได้', 'The calculator could not start');
   $('verdict-note').textContent = opened
-    ? t('หน้านี้เปิดด้วยการดับเบิลคลิกไม่ได้ ให้เปิด Terminal ในโฟลเดอร์ new_version แล้วรันคำสั่งนี้ จากนั้นเข้า http://localhost:8000',
-        'This page cannot be opened by double-clicking. Open a terminal in the new_version folder, run this, then go to http://localhost:8000')
+    ? t('หน้านี้เปิดด้วยการดับเบิลคลิกไม่ได้ ให้เปิด Terminal ในโฟลเดอร์โปรเจกต์ แล้วรันคำสั่งนี้',
+        'This page cannot be opened by double-clicking. Open a terminal in the project folder and run this')
     : error.name === 'PythonError' ? t('มีจุดที่ต้องแก้ในไฟล์ Python', 'Something needs fixing in the Python files')
     : t('โหลดไฟล์ไม่ครบ ลองรีเฟรชอีกครั้ง', 'Some files did not load. Try refreshing.');
-  $('problem').textContent = opened ? 'python3 -m http.server 8000' : error.message.trim();
+  $('problem').textContent = opened ? 'streamlit run streamlit_app.py' : error.message.trim();
   $('problem').hidden = false;
   console.error(error);
 }
@@ -470,7 +476,7 @@ function build() {
   document.documentElement.lang = state.lang;
   for (const x of STATIC) x.el.textContent = x[state.lang].replace('{years}', YEARS);
   $('versions').setAttribute('aria-label', t('เวอร์ชันอื่น', 'Other versions'));
-  $('versions').innerHTML = VERSIONS.filter(v => v.url).map(v => `<a class="plain" href="${v.url}">${v[state.lang]}</a>`).join('');
+  $('versions').innerHTML = VERSIONS.filter(v => v.url).map(v => `<a class="plain" target="_blank" rel="noopener" href="${v.url}">${v[state.lang]}</a>`).join('');
 
   $('depts').innerHTML = DEPTS.map(d => `
     <label><input class="sr" type="radio" name="dream" value="${d.code}"><span>${icon(d.code)}${d[state.lang]}<b>${d.code}</b></span></label>`).join('');
@@ -627,11 +633,22 @@ $('clear').addEventListener('click', () => {
   save(); render();
 });
 
+// Links inside the page scroll by script: inside Streamlit's frame a plain #link would load Streamlit again.
+document.addEventListener('click', e => {
+  const link = e.target.closest('a[href^="#"]');
+  if (!link) return;
+  e.preventDefault();
+  const target = document.querySelector(link.getAttribute('href'));
+  target.scrollIntoView();
+  target.focus({ preventScroll: true });
+});
+
 new IntersectionObserver(([entry]) => $('dock').toggleAttribute('data-hidden', entry.isIntersecting || entry.boundingClientRect.top < 0),
-  { rootMargin: '0px 0px -120px' }).observe($('result'));
+  { root: document, rootMargin: '0px 0px -120px' }).observe($('result'));
 
 /* ===== Start ===== */
 async function start() {
+  document.body.classList.toggle('in-streamlit', Boolean(BUNDLE));
   document.documentElement.lang = state.lang;
   try {
     await startPython();
