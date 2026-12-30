@@ -11,6 +11,12 @@ import streamlit as st
 
 NEW_VERSION = Path(__file__).parent / "new_version"
 
+# ชื่อและคำอธิบายที่ Google ใช้แสดงในผลค้นหา ขึ้นปีใหม่ให้แก้ตรงนี้
+TITLE = "Intania Department Calculator 2026"
+ABOUT = ("โปรแกรมคำนวณคะแนนเลือกภาควิชา วิศวฯ จุฬาฯ กรอกเกรดปี 1 แล้วดูทันทีว่าคะแนนถึงภาคไหนบ้างใน 11 ภาค "
+         "เทียบกับคะแนนต่ำสุดย้อนหลัง 8 ปี (2561-2568). "
+         "Enter your first-year grades and see which Chula Engineering departments your score can reach.")
+
 
 def new_version_html():
     """รวมไฟล์ของหน้าใหม่เป็น HTML ก้อนเดียว เพราะหน้าเว็บที่ฝังใน Streamlit โหลดไฟล์จากโฟลเดอร์เองไม่ได้"""
@@ -39,8 +45,11 @@ def show_new_version():
         [data-testid="stMain"] { overflow: hidden; }
         [data-testid="stMainBlockContainer"] { padding: 0; max-width: none; }
         [data-testid="stMainBlockContainer"] [data-testid="stVerticalBlock"] { gap: 0; }
+        .about { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
         [data-testid="stMainBlockContainer"] iframe { display: block; width: 100%; height: 100vh; height: 100dvh; border: 0; }
     </style>""")
+    # หน้าใหม่อยู่ในกรอบ (iframe) จึงบอก Google และโปรแกรมอ่านหน้าจอไว้ตรงนี้ด้วยว่าหน้านี้คืออะไร
+    st.html(f'<div class="about"><h1>{TITLE}</h1><p>{ABOUT}</p></div>')
     if hasattr(st, "iframe"):    # Streamlit รุ่นใหม่
         st.iframe(new_version_html(), height=900)
     else:                        # Streamlit รุ่นเก่า เช่น 1.51
@@ -48,7 +57,7 @@ def show_new_version():
         html(new_version_html(), height=900, scrolling=True)
 
 
-st.set_page_config(page_title="Intania Department Calculator", page_icon="⚙️", layout="wide")
+st.set_page_config(page_title=TITLE, page_icon="⚙️", layout="wide")
 
 new_page = st.Page(show_new_version, title="New Version", default=True)
 old_page = st.Page("main_calculator.py", title="Old Version", url_path="old")
