@@ -1,6 +1,6 @@
 # Web App : Intania Department Calculator (2026 Version) (เราเลือกภาค หรือให้ภาคเลือกเรา)
 
-![Intania Department Calculator Template](https://github.com/NuBFightForMyDream/intania_dept_calculator_2026_coverpage.png)
+![Intania Department Calculator 2026 cover page](https://github.com/NuBFightForMyDream/Intania_Department_Calculator_2026/blob/main/intania_dept_calculator_2026_coverpage.png)
 
 ## Contributors
 - 6730084521 Chatrphol Ovanonchai (Main Contributors)
