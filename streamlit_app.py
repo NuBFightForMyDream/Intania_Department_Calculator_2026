@@ -5,6 +5,7 @@
 
 import base64
 import json
+import re
 from pathlib import Path
 
 import streamlit as st
@@ -35,7 +36,13 @@ def new_version_html():
         "old_version_url": "/old",
     }
     script = "<script>window.BUNDLE = " + json.dumps(bundle).replace("</", "<\\/") + ";</script>"
-    return text("index.html").replace("</head>", script + "\n</head>", 1)
+
+    # ฝังฟอนต์ไว้ในหน้าเลย เพราะเครื่องที่ Streamlit ใช้ถ่ายรูปพรีวิวลิงก์ไม่มีฟอนต์ไทย ถ้ารอโหลดจากเน็ต ตัวไทยจะกลายเป็นกล่อง
+    fonts = re.sub(r"url\((.+?)\)", lambda m: f"url({data_url('vendor/fonts/' + m[1], 'font/woff2')})", text("vendor/fonts/fonts.css"))
+    fonts_link = '<link rel="stylesheet" href="vendor/fonts/fonts.css">'
+
+    html = text("index.html").replace(fonts_link, f"<style>{fonts}</style>", 1)
+    return html.replace("</head>", script + "\n</head>", 1)
 
 
 def show_new_version():
