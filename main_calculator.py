@@ -5,7 +5,11 @@ import numpy as np # for calculting mathematics function
 
 # Step 1 : set page config (layout message) 
 st.set_page_config(page_title="Intania Department Calculator 2025", layout="wide" , page_icon = "⚙️") 
-st.title("Intania Department Calculator 🧮") 
+st.title("Intania Department Calculator 🧮")
+
+# button for switching to classical version (the original web before this one)
+CLASSICAL_VERSION_URL = "https://intania-department-calculator.vercel.app/"
+st.link_button("Switch to Classical Version" , CLASSICAL_VERSION_URL)
 
 # markdown for welcome message 
 st.subheader("Welcome to my Intania Department Calculator , This program can help you to calculate possibility to reach your dream department.")
@@ -200,8 +204,8 @@ if (submitted == True) :
     # 7.3 : Display the results using Streamlit 
     st.divider() # divide code 
     st.subheader("🔍 Result for Intania Department Calculation") 
-    st.dataframe(result_df , use_container_width = True) # use_contanier_width is for expanding DataFrame to full width 
+    st.dataframe(result_df , width = "stretch") # width = "stretch" is for expanding DataFrame to full width 
     
 # markdown for ending message 
 st.markdown("Copyright © 2025 NuBFightForMyDream (Chatrphol) , All rights reserved.") 
-st.markdown("Big thanks to the old version of this program [You can try it here](https://intania-department-calculator.vercel.app/?fbclid=IwAR1Qr4YZ_Liix9ZyB20HmsS9Q6dwh1GIqFVKwdD1BCzpfconQ1Kbe92b2O0) ")
+st.markdown("Big thanks to the classical version of this program [You can try it here](https://intania-department-calculator.vercel.app/?fbclid=IwAR1Qr4YZ_Liix9ZyB20HmsS9Q6dwh1GIqFVKwdD1BCzpfconQ1Kbe92b2O0) ")
