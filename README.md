@@ -8,7 +8,18 @@
 ## 🧮 Introduction
 The idea from this project is from myself that can't wait for Engineering Registeration Department that works so slow and I want to renovate the old web which doesn't cover latest data.
 So , It was developed to a brand new web application for 1st year General Engineering Student @ Chulalongkorn University to decide and calculate which department is the their best choice.
-> Update 4 Nov 25 : Done for upgrading info for Intania 109
+> Update 30 Dec 26 : Made a new version of this web app (in the `new_version` folder). Here is what's new
+> - **New design** that is easier to use, on both phone and computer
+> - **Tap a grade and see the result right away** , no dropdowns and no calculate button
+> - **Works before you have all 14 grades** , it tells you the average you need in the courses you have left
+> - **Compare all 11 departments in one chart** , a bar past the white line means you reached the expected minimum score
+> - **See how much each course counts** for the department you choose
+> - **Thai / English** , and your grades are saved on your own device
+> - **Buttons** to past scores, Google Sheets, the old version and the classical version
+> - **Now uses 8 years of minimum scores** (2561-2568) with new year weights. The old version (`main_calculator.py`) uses the same data
+> - **Still calculated in Python** : numbers are in `data.py` and formulas are in `calculator.py`
+>
+> To try it on your computer, run `python -m http.server 8000` inside `new_version` , then open http://localhost:8000
 
 ## 💡Easier ways to use this app via Google Sheets
 - This is example of Google Sheets calculator screen

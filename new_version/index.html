@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Intania Department Calculator 2026</title>
+<meta name="description" content="กรอกเกรดปี 1 แล้วดูทันทีว่าคะแนนเลือกภาคของเราถึงภาคไหนบ้าง ใน 11 ภาคของวิศวฯ จุฬาฯ">
+<meta name="theme-color" content="#6B0F1A">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%236B0F1A'/%3E%3Cpath d='M22 5h10v22H8v-7h5v-5h5v-5h4z' fill='%23A63B4C'/%3E%3Ccircle cx='17' cy='17' r='5' fill='%23FF9EBC'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@500;600;700&family=IBM+Plex+Sans+Thai+Looped:wght@400;500;600&display=swap">
+<style>
+  /* Two inks: engineering maroon and Chula pink, on white. */
+  :root {
+    color-scheme: light;
+    --maroon: #6B0F1A;
+    --maroon-deep: #4E0710;
+    --pink: #FF9EBC;
+    --pink-text: #F9CEDB;
+    --pink-soft: #FBE8EE;
+    --pink-line: #EFC6D2;
+    --ink: #3A0B12;
+    --muted: #7A4A52;
+    --paper: #FFFFFF;
+    --display: "Bai Jamjuree", "Thonburi", "Leelawadee UI", sans-serif;
+    --text: "IBM Plex Sans Thai Looped", "Thonburi", "Leelawadee UI", sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 400 1rem/1.65 var(--text);
+  }
+  h1, h2, h3, p, dl, dd, ul { margin: 0; padding: 0; }
+  h1, h2, h3 { font-family: var(--display); line-height: 1.35; text-wrap: balance; }
+  a { color: inherit; text-underline-offset: .2em; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--maroon); outline-offset: 2px; }
+
+  .sr {
+    position: absolute; width: 1px; height: 1px; margin: -1px;
+    overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  .skip { position: absolute; left: 16px; top: -80px; z-index: 5; padding: 8px 16px; background: var(--paper); border-radius: 8px; }
+  .skip:focus { top: 16px; }
+
+  /* ---------- Page frame ---------- */
+  .app { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .entry { width: 100%; max-width: 808px; margin-inline: auto; padding: 20px 16px 48px; }
+
+  .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; font-size: .9375rem; }
+  .topbar strong { font-family: var(--display); font-weight: 600; }
+  .lang.seg span { min-height: 36px; padding: 0 12px; font-size: .875rem; }
+  .links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 20px; }
+  .links .plain { display: inline-flex; align-items: center; gap: 8px; padding: 0 14px; text-decoration: none; }
+  .links .ico { width: 20px; height: 20px; }
+  .versions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .versions .plain { border-color: var(--pink-line); }
+
+  h1 { margin-top: 30px; font-size: clamp(2rem, 1.35rem + 2.6vw, 3.125rem); font-weight: 700; line-height: 1.28; color: var(--maroon); }
+  h1 span { display: inline-block; }
+  :lang(en) h1 { font-size: clamp(1.75rem, 1.1rem + 2.6vw, 3.125rem); }
+  .lede { margin-top: 12px; max-width: 34em; color: var(--muted); }
+
+  .block { margin-top: 40px; }
+  .block-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
+  .block h2 { font-size: 1.375rem; font-weight: 600; color: var(--maroon); }
+  .count { font-size: .9375rem; color: var(--muted); }
+
+  .ico { flex: none; width: 1.5em; height: 1.5em; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ---------- Department picker ---------- */
+  .depts { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 8px; margin-top: 14px; }
+  :lang(en) > body .depts { grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); }
+  .depts label { position: relative; }
+  .depts label > span {
+    display: grid; justify-items: center; align-content: center; min-height: 92px; padding: 10px 4px 8px;
+    border: 1.5px solid var(--pink-line); border-radius: 14px; cursor: pointer;
+    font-size: .8125rem; line-height: 1.5; white-space: nowrap;
+  }
+  .depts .ico { width: 30px; height: 30px; margin-bottom: 5px; color: var(--maroon); }
+  .depts b { font: 600 .8125rem/1.3 var(--display); color: var(--muted); }
+  .depts input:checked + span { background: var(--maroon); border-color: var(--maroon); color: #fff; }
+  .depts input:checked + span .ico { color: var(--pink); }
+  .depts input:checked + span b { color: var(--pink-text); }
+
+  input.sr:focus-visible + span { outline: 3px solid var(--maroon); outline-offset: 2px; }
+
+  /* ---------- Grade entry ---------- */
+  .track { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 14px; }
+  .seg { display: flex; padding: 3px; background: var(--pink-soft); border-radius: 12px; }
+  .seg label { position: relative; flex: 1 1 0; }
+  .seg span {
+    display: grid; place-items: center; min-height: 40px; border-radius: 9px;
+    font-family: var(--display); font-weight: 600; cursor: pointer; white-space: nowrap;
+  }
+  .seg input:checked + span { background: var(--maroon); color: #fff; }
+  .track .seg span { padding: 0 16px; }
+
+  .term { margin-top: 28px; }
+  .term h3 { font-size: 1.125rem; font-weight: 600; }
+  .course { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; align-items: center; margin-top: 16px; }
+  .course-name { line-height: 1.4; font-weight: 500; }
+  .course-name small { display: block; font-size: .875rem; font-weight: 400; color: var(--muted); }
+  .weight { min-width: 44px; padding: 2px 8px; border-radius: 8px; text-align: center; font-family: var(--display); font-weight: 600; color: var(--muted); }
+  .weight.heavy { background: var(--pink); color: var(--maroon-deep); }
+  .course .seg { grid-column: 1 / -1; }
+
+  .hint { margin-top: 14px; font-size: .9375rem; color: var(--muted); }
+  .entry-end { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-top: 28px; }
+  .entry-end p { font-size: .9375rem; color: var(--muted); }
+  .plain { min-height: 44px; padding: 0 18px; background: none; border: 1.5px solid var(--maroon); border-radius: 10px; color: var(--maroon); font-weight: 500; }
+  .plain:hover { background: var(--pink-soft); }
+  .plain[hidden] { display: none; }
+
+  /* ---------- Result board ---------- */
+  .board { padding: 32px 16px 40px; background: var(--maroon); color: #fff; scroll-margin-top: 0; }
+  .board :focus-visible { outline-color: var(--pink); }
+  .board-in { max-width: 640px; margin-inline: auto; }
+  .board h2 { display: flex; align-items: center; gap: 10px; font-size: 1.125rem; font-weight: 600; color: var(--pink-text); }
+  .board h2 .ico { color: var(--pink); }
+  .verdict { margin-top: 2px; font: 700 clamp(1.75rem, 1.3rem + 1.5vw, 2.375rem)/1.35 var(--display); text-wrap: balance; }
+  .verdict-note { margin-top: 6px; min-height: 1.65em; color: var(--pink-text); }
+  .facts { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 12px; margin-top: 18px; white-space: nowrap; }
+  .facts dt { font-size: .875rem; line-height: 1.5; color: var(--pink-text); }
+  .facts dd { font: 600 1.125rem/1.4 var(--display); }
+  #problem { margin: 16px 0 0; padding: 14px 16px; overflow-x: auto; border-radius: 10px; background: var(--maroon-deep); font-size: .9375rem; line-height: 1.6; white-space: pre-wrap; }
+  /* Until calculator.py is running there is nothing to show in these. */
+  body:not(.ready) :is(.lang, .entry .block, .facts, .compare, .more, .dock) { display: none; }
+  .board-in:not(.done) .later { font-size: 1rem; font-weight: 500; color: var(--pink-text); }
+
+  .compare { margin-top: 32px; }
+  .compare h3 { font-size: 1.125rem; font-weight: 600; }
+  .compare > p { margin-top: 2px; min-height: 3.1em; font-size: .9375rem; color: var(--pink-text); }
+  .row, .goal { display: grid; grid-template-columns: 134px minmax(0, 1fr) 82px; }
+  .goal { margin-top: 10px; font-size: .875rem; line-height: 1.5; }
+  .goal span { grid-column: 2; justify-self: start; margin-left: 66.667%; transform: translateX(-50%); white-space: nowrap; }
+  .row {
+    width: 100%; height: 40px; padding: 0; align-items: center;
+    background: none; border: 0; text-align: left; color: #fff;
+  }
+  .row-name { justify-self: start; display: flex; align-items: center; gap: 8px; padding: 3px 9px 3px 0; font-size: .9375rem; line-height: 1.5; white-space: nowrap; border-radius: 8px; }
+  .row-name .ico { width: 20px; height: 20px; color: var(--pink); }
+  .row[aria-pressed="true"] .row-name { margin-left: -8px; padding-left: 8px; background: #fff; color: var(--maroon); font-weight: 600; }
+  .row[aria-pressed="true"] .ico { color: var(--maroon); }
+  /* Every bar is scaled so its own target sits on the same white line. Rows touch, so the line is unbroken. */
+  .bar-box { position: relative; align-self: stretch; }
+  .bar-box::after { content: ""; position: absolute; inset: 0 auto 0 66.667%; width: 2px; margin-left: -1px; background: #fff; }
+  .bar-track { position: absolute; inset: calc(50% - 7px) 0 auto; height: 14px; border-radius: 7px; background: var(--maroon-deep); overflow: hidden; }
+  .bar-track i { position: absolute; inset: 0 auto 0 0; background: var(--pink); transition: width .4s cubic-bezier(.2, .8, .2, 1); }
+  .bar-track .best { width: calc(var(--hi) * 1%); opacity: .32; }
+  .bar-track .have { width: calc(var(--lo) * 1%); }
+  .row.miss .bar-track i { background: #C27A8C; }
+  .row-out { text-align: right; font: 600 .9375rem/1.3 var(--display); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .row.miss .row-out { color: var(--pink-text); font-weight: 500; }
+
+  /* ---------- Numbers and method ---------- */
+  .more { max-width: 1240px; margin-inline: auto; padding: 56px 16px 40px; }
+  .more h2 { font-size: 1.5rem; font-weight: 600; color: var(--maroon); }
+  .more > p { margin-top: 6px; color: var(--muted); }
+  .scroll { margin-top: 18px; overflow-x: auto; }
+  table { width: 100%; min-width: 860px; border-collapse: collapse; }
+  th, td { padding: 9px 12px; text-align: right; vertical-align: baseline; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  thead th { vertical-align: bottom; font-size: .875rem; line-height: 1.45; font-weight: 500; color: var(--muted); }
+  tbody { border-top: 2px solid var(--maroon); }
+  tbody th { font-weight: 500; }
+  tbody td { font-family: var(--display); font-weight: 500; }
+  th:first-child, td:last-child, thead tr:first-child th:last-child { text-align: left; }
+  td:last-child { font-family: var(--text); font-weight: 400; }
+  tbody tr { background: var(--paper); }
+  tbody tr:nth-child(even) { background: #FDF5F8; }
+  tbody tr.dream { background: var(--pink-soft); }
+  tbody th, thead tr:first-child th:first-child { position: sticky; left: 0; z-index: 1; background: inherit; }
+  thead tr { background: var(--paper); }
+  tbody tr.dream th { color: var(--maroon); font-weight: 600; }
+
+  .method { display: grid; gap: 28px 48px; margin-top: 56px; }
+  .method p, .method li { max-width: 42em; }
+  .method p + p { margin-top: 10px; }
+  .method h2 + * { margin-top: 10px; }
+  .method ul { padding-left: 1.2em; }
+  .method li + li { margin-top: 6px; }
+
+  footer { margin-top: 56px; padding-top: 20px; border-top: 1.5px solid var(--pink-line); font-size: .9375rem; color: var(--muted); }
+  footer ul { display: flex; flex-wrap: wrap; gap: 4px 24px; list-style: none; }
+  footer p { margin-top: 10px; }
+
+  /* ---------- Phone dock: the live answer while typing grades ---------- */
+  .dock {
+    position: fixed; inset: auto 0 0; z-index: 3;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    background: var(--maroon); color: #fff; text-decoration: none;
+    transition: transform .25s;
+  }
+  .dock[data-hidden] { transform: translateY(110%); visibility: hidden; }
+  .dock small { display: block; font-size: .875rem; line-height: 1.4; color: var(--pink-text); }
+  .dock b { display: block; font: 600 1.0625rem/1.4 var(--display); }
+  .dock em { flex: none; padding: 8px 14px; border-radius: 9px; background: var(--pink); color: var(--maroon-deep); font-style: normal; font-weight: 600; }
+  .dock:focus-visible { outline-color: var(--pink); outline-offset: -4px; }
+
+  @media (hover: hover) {
+    .row:hover .row-name { text-decoration: underline; text-underline-offset: .25em; }
+    .seg label:hover input:not(:checked) + span { background: var(--pink-line); }
+    .depts label:hover input:not(:checked) + span { background: var(--pink-soft); border-color: var(--maroon); }
+  }
+
+  @media (min-width: 640px) {
+    .entry { padding: 28px 32px 56px; }
+    .board { padding: 40px 32px 48px; }
+    .more { padding-inline: 32px; }
+    .course { grid-template-columns: minmax(0, 1fr) auto minmax(300px, 54%); margin-top: 12px; }
+    .course .seg { grid-column: auto; }
+    .row, .goal { grid-template-columns: 142px minmax(0, 1fr) 88px; }
+    .depts, :lang(en) > body .depts { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
+    .depts label > span { font-size: .9375rem; }
+  }
+
+  @media (min-width: 1000px) {
+    .app { grid-template-columns: minmax(0, 1fr) clamp(430px, 41vw, 660px); }
+    .board { position: sticky; top: 0; align-self: start; height: 100vh; height: 100dvh; overflow-y: auto; padding: 28px 36px; display: grid; }
+    .board-in { width: 100%; max-width: none; margin-block: auto; }
+    .row { height: 38px; height: clamp(30px, round(4.4vh, 1px), 42px); }
+    .compare { margin-top: clamp(12px, 3vh, 34px); }
+    .dock { display: none; }
+    .method { grid-template-columns: 1fr 1fr; }
+  }
+  @media (min-width: 1000px) and (max-height: 760px) {
+    .board { padding-block: 16px; }
+    .row { height: 29px; }
+    .facts { margin-top: 8px; }
+  }
+  @media (min-width: 1280px) {
+    .entry { padding-inline: 48px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<!-- Icons: lucide v1.92.0 (ISC License, lucide.dev/license); PE and SV drawn for this page -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-CP" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></symbol>
+  <symbol id="i-EE" viewBox="0 0 24 24"><path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z"/></symbol>
+  <symbol id="i-IE" viewBox="0 0 24 24"><path d="M12 16h.01"/><path d="M16 16h.01"/><path d="M3 19a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5a.5.5 0 0 0-.769-.422l-4.462 2.844A.5.5 0 0 1 15 10.5v-2a.5.5 0 0 0-.769-.422L9.77 10.922A.5.5 0 0 1 9 10.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2z"/><path d="M8 16h.01"/></symbol>
+  <symbol id="i-ME" viewBox="0 0 24 24"><path d="M11 10.27 7 3.34"/><path d="m11 13.73-4 6.93"/><path d="M12 22v-2"/><path d="M12 2v2"/><path d="M14 12h8"/><path d="m17 20.66-1-1.73"/><path d="m17 3.34-1 1.73"/><path d="M2 12h2"/><path d="m20.66 17-1.73-1"/><path d="m20.66 7-1.73 1"/><path d="m3.34 17 1.73-1"/><path d="m3.34 7 1.73 1"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="12" r="8"/></symbol>
+  <symbol id="i-CE" viewBox="0 0 24 24"><path d="M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5"/><path d="M14 6a6 6 0 0 1 6 6v3"/><path d="M4 15v-3a6 6 0 0 1 6-6"/><rect x="2" y="15" width="20" height="4" rx="1"/></symbol>
+  <symbol id="i-MT" viewBox="0 0 24 24"><path d="M7 10H6a4 4 0 0 1-4-4 1 1 0 0 1 1-1h4"/><path d="M7 5a1 1 0 0 1 1-1h13a1 1 0 0 1 1 1 7 7 0 0 1-7 7H8a1 1 0 0 1-1-1z"/><path d="M9 12v5"/><path d="M15 12v5"/><path d="M5 20a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3 1 1 0 0 1-1 1H6a1 1 0 0 1-1-1"/></symbol>
+  <symbol id="i-CHE" viewBox="0 0 24 24"><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"/><path d="M6.453 15h11.094"/><path d="M8.5 2h7"/></symbol>
+  <symbol id="i-PE" viewBox="0 0 24 24"><path d="M12 3 6 21"/><path d="m12 3 6 18"/><path d="M3 21h18"/><path d="M10 9h4"/><path d="M8 15h8"/><path d="m10 9 6 6"/><path d="m14 9-6 6"/><path d="M12 3V1.5"/></symbol>
+  <symbol id="i-ENV" viewBox="0 0 24 24"><path d="M14 9.536V7a4 4 0 0 1 4-4h1.5a.5.5 0 0 1 .5.5V5a4 4 0 0 1-4 4 4 4 0 0 0-4 4c0 2 1 3 1 5a5 5 0 0 1-1 3"/><path d="M4 9a5 5 0 0 1 8 4 5 5 0 0 1-8-4"/><path d="M5 21h14"/></symbol>
+  <symbol id="i-SV" viewBox="0 0 24 24"><rect x="7" y="3" width="9" height="6" rx="1.5"/><path d="M16 6h4"/><path d="M4 4.5v3"/><path d="M4 6h3"/><path d="M12 9v3"/><path d="M8 12h8"/><path d="m10 12-4 9"/><path d="m14 12 4 9"/><path d="M12 12v7"/></symbol>
+  <symbol id="i-AE" viewBox="0 0 24 24"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol>
+  <symbol id="i-sheet" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><line x1="3" x2="21" y1="9" y2="9"/><line x1="3" x2="21" y1="15" y2="15"/><line x1="9" x2="9" y1="9" y2="21"/><line x1="15" x2="15" y1="9" y2="21"/></symbol>
+</svg>
+<a class="skip" href="#result" data-en="Skip to the result">ข้ามไปดูผล</a>
+
+<div class="app">
+  <main class="entry">
+    <div class="topbar">
+      <strong>Intania Department Calculator</strong>
+      <div class="seg lang" id="lang" role="radiogroup" aria-label="ภาษา / Language">
+        <label><input class="sr" type="radio" name="lang" value="th"><span lang="th">ไทย</span></label>
+        <label><input class="sr" type="radio" name="lang" value="en" aria-label="English"><span lang="en">EN</span></label>
+      </div>
+    </div>
+
+    <h1><span data-en="Choosing a department,">เราเลือกภาค</span> <span data-en="or being chosen?">หรือภาคเลือกเรา</span></h1>
+    <p class="lede" data-en="Tap a grade for each course and the result updates right away. Not finished yet? It tells you what you need in the courses you have left.">แตะเกรดทีละวิชา ผลจะเปลี่ยนตามทันที ยังเรียนไม่ครบก็ใช้ได้ จะบอกให้ว่าวิชาที่เหลือต้องได้เท่าไร</p>
+    <div class="links">
+      <a class="plain" target="_blank" rel="noopener" href="https://drive.google.com/drive/folders/1txEBUvLlHcWB706bdATHjrJsf_BAV-vm?usp=sharing"><svg class="ico" aria-hidden="true"><use href="#i-history"/></svg><span data-en="Past scores">คะแนนย้อนหลัง</span></a>
+      <a class="plain" target="_blank" rel="noopener" href="https://docs.google.com/spreadsheets/d/1vxl09wGhZNzD7PMFiAnqD_VPttb0QYFxf6-nfpaY2iY/edit?gid=1499624161#gid=1499624161"><svg class="ico" aria-hidden="true"><use href="#i-sheet"/></svg><span>Google Sheets</span></a>
+      <nav class="versions" id="versions" aria-label="เวอร์ชันอื่น"></nav>
+    </div>
+    <noscript><p class="lede">หน้านี้ต้องเปิดใช้ JavaScript เพื่อคำนวณคะแนน</p></noscript>
+
+    <section class="block" aria-labelledby="h-dream">
+      <h2 id="h-dream" data-en="Which department do you want?">อยากเข้าภาคไหน</h2>
+      <div class="depts" id="depts" role="radiogroup" aria-labelledby="h-dream"></div>
+    </section>
+
+    <section class="block" aria-labelledby="h-grades">
+      <div class="block-head">
+        <h2 id="h-grades" data-en="What grades did you get?">ได้เกรดอะไรบ้าง</h2>
+        <span class="count" id="count"></span>
+      </div>
+      <div class="track">
+        <span id="h-track" data-en="What did you take in semester 1?">เทอม 1 เรียนวิชาไหนก่อน</span>
+        <div class="seg" id="track" role="radiogroup" aria-labelledby="h-track"></div>
+      </div>
+      <p class="hint" id="hint"></p>
+      <div id="terms"></div>
+      <div class="entry-end">
+        <p data-en="Grades stay on this device only. Tap a selected grade again to remove it.">เกรดเก็บไว้ในเครื่องนี้เท่านั้น แตะเกรดเดิมซ้ำเพื่อลบ</p>
+        <button class="plain" id="clear" type="button">ล้างเกรดทั้งหมด</button>
+      </div>
+    </section>
+  </main>
+
+  <section class="board" id="result" aria-labelledby="dream-name" tabindex="-1">
+    <div class="board-in" id="board">
+      <div aria-live="polite">
+        <h2><span id="dream-icon"></span><span id="dream-name"></span></h2>
+        <p class="verdict" id="verdict">กำลังเปิดเครื่องคำนวณ</p>
+        <p class="verdict-note" id="verdict-note"></p>
+        <pre id="problem" hidden></pre>
+      </div>
+      <dl class="facts">
+        <div><dt data-en="Your score">คะแนนของเรา</dt><dd id="f-score"></dd></div>
+        <div><dt data-en="Likely needed">คาดว่าต้องใช้</dt><dd id="f-min"></dd></div>
+        <div><dt data-en="Chance">โอกาส</dt><dd class="later" id="f-chance"></dd></div>
+      </dl>
+
+      <div class="compare">
+        <h3 data-en="All departments">เทียบทุกภาค</h3>
+        <p id="compare-note"></p>
+        <div class="goal" aria-hidden="true"><span data-en="Reach this line">ต้องถึงเส้นนี้</span></div>
+        <div id="rows"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<section class="more" aria-labelledby="h-table">
+  <h2 id="h-table" data-en="Scores by department">ตารางคะแนนในแต่ละภาควิชา</h2>
+  <p id="table-note"></p>
+  <div class="scroll" tabindex="0" role="region" aria-labelledby="h-table">
+    <table>
+      <thead>
+        <tr>
+          <th rowspan="2" scope="col" data-en="Department">ภาค</th>
+          <th rowspan="2" scope="col" data-en="Your score">คะแนนของเรา</th>
+          <th colspan="2" scope="colgroup" data-en="Years weighted">แบบถ่วงน้ำหนักรายปี</th>
+          <th colspan="2" scope="colgroup" data-en="{years}-year average">แบบเฉลี่ย {years} ปี</th>
+          <th rowspan="2" scope="col" data-en="Assessment (years weighted)">ผลประเมิน (แบบถ่วงน้ำหนัก)</th>
+        </tr>
+        <tr>
+          <th scope="col" data-en="Likely needed">คาดว่าต้องใช้</th><th scope="col" data-en="Chance">โอกาส</th>
+          <th scope="col" data-en="Likely needed">คาดว่าต้องใช้</th><th scope="col" data-en="Chance">โอกาส</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+  <div class="method">
+    <section>
+      <h2 data-en="How the score works">คิดคะแนนยังไง</h2>
+      <p data-en="Each grade point (A = 4 down to F and W = 0) is multiplied by that course’s weight in the department, then all 14 courses are added up.">เอาแต้มเกรด (A = 4 ไปจนถึง F และ W = 0) คูณน้ำหนักของวิชานั้นในแต่ละภาค แล้วรวมทั้ง 14 วิชา</p>
+      <p data-en="The score you are likely to need comes from the lowest admitted score in each of the past {years} years. Some years count more than others, following each department’s trend.">คะแนนที่คาดว่าต้องใช้ มาจากคะแนนต่ำสุดที่เข้าภาคนั้นได้ใน {years} ปีที่ผ่านมา โดยให้น้ำหนักแต่ละปีไม่เท่ากันตามแนวโน้มของภาค</p>
+      <p data-en="Chance = 100 + the difference from the score likely needed (in %) × 4. It can go above 100 or below 0. Use it to compare departments, not as a true probability.">โอกาส = 100 + ส่วนต่างจากคะแนนที่คาดว่าต้องใช้ (คิดเป็น %) × 4 ค่านี้จึงเกิน 100 หรือติดลบได้ ใช้เทียบระหว่างภาค ไม่ใช่ความน่าจะเป็นจริง</p>
+    </section>
+    <section>
+      <h2 data-en="Notes">หมายเหตุ</h2>
+      <ul>
+        <li data-en="It does not include seat numbers, each year’s popularity, or what your classmates choose.">ยังไม่รวมจำนวนที่นั่ง ความนิยมของแต่ละปี และการเลือกภาคของเพื่อนในรุ่น</li>
+        <li data-en="Georesources and Nuclear are left out because their past data is incomplete.">ไม่มีภาคทรัพยากรธรณีและนิวเคลียร์ เพราะข้อมูลย้อนหลังไม่ครบ</li>
+        <li data-en="Treat it as a guide, and don’t stress over it too much.">ใช้เป็นแนวทางก็พอ อย่าเครียดกับมันมากเกินไป</li>
+      </ul>
+    </section>
+  </div>
+
+  <footer>
+    <ul>
+      <li><a href="https://github.com/NuBFightForMyDream/Intania_Department_Calculator_2026/blob/main/Multiplier%20Intania%20Department.jpg" data-en="Course weight table from ESC">ตารางน้ำหนักวิชาจาก กวศ.</a></li>
+      <li><a href="https://github.com/NuBFightForMyDream/Intania_Department_Calculator_2026" data-en="Code on GitHub">โค้ดบน GitHub</a></li>
+    </ul>
+    <p>Copyright © 2025 NuBFightForMyDream (Chatrphol), All rights reserved. <span data-en="Thanks to the classical version that started it all.">ขอบคุณเวอร์ชัน classical ที่เป็นต้นแบบ</span></p>
+  </footer>
+</section>
+
+<a class="dock" id="dock" href="#result">
+  <span><small id="dock-name"></small><b id="dock-text"></b></span>
+  <em data-en="See result">ดูผล</em>
+</a>
+
+<script>
+/* ===== Links to the other versions. Leave a url empty to hide its link. ===== */
+const VERSIONS = [
+  { th: 'เวอร์ชันเก่า', en: 'Old version', url: 'https://intaniadepartmentcalculator-nine2general.streamlit.app/' }, // Streamlit app (main_calculator.py)
+  { th: 'เวอร์ชัน classical', en: 'Classical version', url: 'https://intania-department-calculator.vercel.app/' },
+];
+
+/* ===== Python: the numbers are in data.py and the formulas in calculator.py =====
+   Both run right here in the browser, on MicroPython. This file only draws the page. */
+let calculator, GRADES, COURSES, TRACKS, DEPTS, YEARS;
+
+// Phone connections drop now and then: try each file up to 3 times before giving up.
+async function retry(load, tries = 3) {
+  try { return await load(); }
+  catch (error) {
+    if (tries === 1 || location.protocol === 'file:') throw error;
+    await new Promise(done => setTimeout(done, 400));
+    return retry(load, tries - 1);
+  }
+}
+
+async function startPython() {
+  const read = async name => {
+    const response = await fetch(name, { cache: 'no-cache' }); // an edited .py shows up on the next refresh
+    if (!response.ok) throw new Error(`${name}: ${response.status}`);
+    return response.text();
+  };
+  const [{ loadMicroPython }, data, formulas] = await Promise.all([
+    retry(() => import('./vendor/micropython/micropython.mjs')), retry(() => read('data.py')), retry(() => read('calculator.py'))]);
+  const python = await retry(() => loadMicroPython());
+  python.FS.writeFile('data.py', data);
+  python.FS.writeFile('calculator.py', formulas);
+  calculator = python.pyimport('calculator');
+
+  const page = JSON.parse(calculator.page_data());
+  ({ grades: GRADES, courses: COURSES, tracks: TRACKS, departments: DEPTS, years: YEARS } = page);
+  for (const problem of page.problems) console.warn('data.py', problem);
+}
+
+// Results for every department, keyed by its code. See calculate_department() in calculator.py for the fields.
+const calculate = grades => JSON.parse(calculator.calculate(JSON.stringify(grades)));
+
+function showProblem(error) {
+  const opened = location.protocol === 'file:';
+  $('dream-name').textContent = '';
+  $('verdict').textContent = t('เปิดเครื่องคำนวณไม่ได้', 'The calculator could not start');
+  $('verdict-note').textContent = opened
+    ? t('หน้านี้เปิดด้วยการดับเบิลคลิกไม่ได้ ให้เปิด Terminal ในโฟลเดอร์ new_version แล้วรันคำสั่งนี้ จากนั้นเข้า http://localhost:8000',
+        'This page cannot be opened by double-clicking. Open a terminal in the new_version folder, run this, then go to http://localhost:8000')
+    : error.name === 'PythonError' ? t('มีจุดที่ต้องแก้ในไฟล์ Python', 'Something needs fixing in the Python files')
+    : t('โหลดไฟล์ไม่ครบ ลองรีเฟรชอีกครั้ง', 'Some files did not load. Try refreshing.');
+  $('problem').textContent = opened ? 'python3 -m http.server 8000' : error.message.trim();
+  $('problem').hidden = false;
+  console.error(error);
+}
+
+/* ===== State, kept on this device only ===== */
+const KEY = 'intania-calculator';
+const state = { lang: 'th', dream: 'CP', track: 'drawing', grades: {} };
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { /* storage blocked or damaged: start empty */ }
+if (saved.lang === 'en') state.lang = 'en';
+
+function restore() { // keep only what data.py still knows about
+  if (DEPTS.some(d => d.code === saved.dream)) state.dream = saved.dream;
+  if (TRACKS.some(k => k.id === saved.track)) state.track = saved.track;
+  for (const c of COURSES) {
+    const g = saved.grades?.[c.id];
+    if (GRADES.includes(g)) state.grades[c.id] = g;
+  }
+}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* still works, just not remembered */ } };
+
+/* ===== Rendering ===== */
+const $ = id => document.getElementById(id);
+const t = (th, en) => state.lang === 'en' ? en : th;
+const one = n => n.toFixed(1);
+const need2 = n => (Math.ceil(n * 100 - 1e-9) / 100).toFixed(2); // round up, so the advice is never short
+
+const icon = code => `<svg class="ico" aria-hidden="true"><use href="#i-${code}"/></svg>`;
+
+// Static text: Thai is in the HTML, English sits beside it in data-en.
+const STATIC = [...document.querySelectorAll('[data-en]')].map(el => ({ el, th: el.textContent, en: el.dataset.en }));
+
+function build() {
+  document.documentElement.lang = state.lang;
+  for (const x of STATIC) x.el.textContent = x[state.lang].replace('{years}', YEARS);
+  $('versions').setAttribute('aria-label', t('เวอร์ชันอื่น', 'Other versions'));
+  $('versions').innerHTML = VERSIONS.filter(v => v.url).map(v => `<a class="plain" href="${v.url}">${v[state.lang]}</a>`).join('');
+
+  $('depts').innerHTML = DEPTS.map(d => `
+    <label><input class="sr" type="radio" name="dream" value="${d.code}"><span>${icon(d.code)}${d[state.lang]}<b>${d.code}</b></span></label>`).join('');
+
+  $('track').innerHTML = TRACKS.map(k => `
+    <label><input class="sr" type="radio" name="track" value="${k.id}"><span>${k.label}</span></label>`).join('');
+
+  const byDifficulty = [...DEPTS].sort((a, b) => b.min_weighted / b.max_score - a.min_weighted / a.max_score);
+  $('rows').innerHTML = byDifficulty.map(d => `
+    <button class="row" type="button" data-dept="${d.code}">
+      <span class="row-name">${icon(d.code)}${d[state.lang]}</span>
+      <span class="bar-box"><span class="bar-track"><i class="best"></i><i class="have"></i></span></span>
+      <span class="row-out"></span>
+    </button>`).join('');
+
+  $('tbody').innerHTML = DEPTS.map(d => `
+    <tr data-dept="${d.code}"><th scope="row">${d[state.lang]} (${d.code})</th><td></td>
+    <td>${one(d.min_weighted)}</td><td></td><td>${one(d.min_average)}</td><td></td><td></td></tr>`).join('');
+
+  renderTerms();
+}
+
+function renderTerms() {
+  const [first, second] = TRACKS.find(k => k.id === state.track).terms;
+  const terms = [[t('เทอม 1', 'Semester 1'), first], [t('เทอม 2', 'Semester 2'), second]];
+  $('terms').innerHTML = terms.map(([title, ids]) => `
+    <div class="term"><h3>${title}</h3>${ids.map(id => {
+      const c = COURSES.find(x => x.id === id);
+      return `<div class="course">
+        <div class="course-name" id="n-${id}">${c.name}<small>${c.code}</small></div>
+        <span class="weight" data-weight="${id}"></span>
+        <div class="seg" role="radiogroup" aria-labelledby="n-${id}">${GRADES.map(g => `
+          <label><input class="sr" type="radio" name="g-${id}" data-course="${id}" value="${g}"><span>${g}</span></label>`).join('')}
+        </div></div>`;
+    }).join('')}</div>`).join('');
+}
+
+function verdictFor(d, r, filled) {
+  const min = one(d.min_weighted), n = COURSES.length - filled;
+  const courses = n === 1 ? 'course' : `${n} courses`;
+  if (!filled) return [
+    t(`ต้องได้ราว ${min} คะแนน`, `You need about ${min}`),
+    t(`จากเต็ม ${d.max_score} หรือเกรดเฉลี่ยราว ${need2(r.need)}`, `Out of ${d.max_score}, or a grade average of about ${need2(r.need)}`)];
+  if (n && r.score >= d.min_weighted) return [
+    t('คะแนนถึงแล้ว', 'You’re already there'),
+    t(`อีก ${n} วิชาได้เท่าไรก็ยังถึง`, `Whatever you get in your last ${courses}, you still reach it`)];
+  if (n && r.best_score < d.min_weighted) return [
+    t('ได้ A หมดก็ยังไม่ถึง', 'Even all As fall short'),
+    t(`อีก ${n} วิชาได้ A หมดก็ยังขาด ${one(d.min_weighted - r.best_score)} คะแนน ลองดูภาคอื่นไว้ด้วย`,
+      `You’d still be ${one(d.min_weighted - r.best_score)} points short. Look at other departments too.`)];
+  if (n) return [
+    t(`ที่เหลือต้องเฉลี่ย ${need2(r.need)}`, `Average ${need2(r.need)} from here`),
+    t(`อีก ${n} วิชาต้องได้เกรดเฉลี่ยเท่านี้ขึ้นไป`, `You need at least this average in your last ${courses}`)];
+  const status = r.level[state.lang], gap = one(Math.abs(r.gap));
+  const text = Math.abs(r.gap) < .05 ? t('พอดีกับคะแนนที่คาดว่าต้องใช้', 'Right on the score you’re likely to need.')
+    : r.gap > 0 ? t(`เกินคะแนนที่คาดว่าต้องใช้ ${gap} คะแนน`, `${gap} points above what you’re likely to need.`)
+    : t(`ยังขาดอีก ${gap} คะแนน`, `${gap} points short.`);
+  return [status.head, `${text} ${status.tip}`.trim()];
+}
+
+function render() {
+  const filled = COURSES.filter(c => state.grades[c.id]).length;
+  const done = filled === COURSES.length;
+  const dream = DEPTS.find(d => d.code === state.dream);
+  const results = calculate(state.grades);
+  const mine = results[dream.code];
+
+  for (const el of document.querySelectorAll('input[name="lang"]')) el.checked = el.value === state.lang;
+  for (const el of document.querySelectorAll('input[name="dream"]')) el.checked = el.value === state.dream;
+  for (const el of document.querySelectorAll('input[name="track"]')) el.checked = el.value === state.track;
+  for (const el of document.querySelectorAll('input[data-course]')) el.checked = state.grades[el.dataset.course] === el.value;
+
+  $('count').textContent = done ? t('กรอกครบ 14 วิชาแล้ว', 'All 14 courses filled in')
+    : t(`กรอกแล้ว ${filled} จาก ${COURSES.length} วิชา`, `${filled} of ${COURSES.length} courses filled in`);
+  $('hint').textContent = t(`ตัวเลข × คือน้ำหนักของวิชานั้นในภาค${dream.th} วิชาที่เป็นสีชมพูมีน้ำหนักมากกว่าปกติ`,
+    `The × number is each course’s weight for ${dream.en_full}. Pink ones count more than usual.`);
+  for (const el of document.querySelectorAll('[data-weight]')) {
+    const course = COURSES.find(c => c.id === el.dataset.weight), weight = dream.weights[course.id];
+    el.textContent = `×${weight}`;
+    el.classList.toggle('heavy', weight > course.credit);
+  }
+
+  const [verdict, note] = verdictFor(dream, mine, filled);
+  $('board').classList.toggle('done', done);
+  $('dream-icon').innerHTML = icon(dream.code);
+  $('dream-name').textContent = `${t('ภาค' + dream.th, dream.en_full)} (${dream.code})`;
+  $('verdict').textContent = verdict;
+  $('verdict-note').textContent = note;
+  $('f-score').textContent = done || !filled ? one(mine.score) : `${one(mine.score)}–${one(mine.best_score)}`;
+  $('f-min').textContent = one(dream.min_weighted);
+  $('f-chance').textContent = done ? `${one(mine.chance)}%` : t('รอเกรดครบ', 'Fill all 14');
+  $('dock-name').textContent = t('ภาค' + dream.th, dream.en_full);
+  $('dock-text').textContent = verdict;
+
+  $('compare-note').textContent = done ? t('แถบเลยเส้นขาวคือคะแนนถึง ยิ่งเลยมากยิ่งปลอดภัย', 'A bar past the white line has enough points. Further past is safer.')
+    : filled ? t('แถบเข้มคือคะแนนที่มีแล้ว แถบจางคือถ้าที่เหลือได้ A หมด ตัวเลขคือเกรดเฉลี่ยที่ต้องได้ในวิชาที่เหลือ',
+      'Bright bar: points you have. Faded bar: if the rest are all As. Number: the average you need in what’s left.')
+    : t('ตัวเลขคือเกรดเฉลี่ยที่ต้องได้ กรอกเกรดแล้วแถบจะค่อย ๆ เต็ม', 'The number is the grade average you need. Bars fill up as you enter grades.');
+  const width = (score, d) => Math.min(score / d.min_weighted / 1.5, 1) * 100; // target sits at 2/3 of the bar
+  for (const row of $('rows').children) {
+    const d = DEPTS.find(x => x.code === row.dataset.dept);
+    const r = results[d.code];
+    row.style.setProperty('--lo', width(r.score, d));
+    row.style.setProperty('--hi', width(r.best_score, d));
+    row.setAttribute('aria-pressed', d.code === state.dream);
+    row.classList.toggle('miss', r.best_score < d.min_weighted);
+    const out = done ? (Math.abs(r.gap) < .05 ? t('พอดี', 'Just right') : `${r.gap > 0 ? t('เกิน', 'Over') : t('ขาด', 'Short')} ${one(Math.abs(r.gap))}`)
+      : r.score >= d.min_weighted ? t('ถึงแล้ว', 'Reached') : r.best_score < d.min_weighted ? t('ไม่ถึง', 'Too far') : `${t('เฉลี่ย', 'Avg')} ${need2(r.need)}`;
+    row.lastElementChild.textContent = out;
+    row.setAttribute('aria-label', `${d[state.lang]} ${out}`);
+  }
+
+  $('table-note').textContent = done
+    ? t('คิดจากเกรดที่กรอกครบทั้ง 14 วิชา', 'Based on all 14 of your grades')
+    : t(`กรอกอีก ${COURSES.length - filled} วิชา คะแนนและโอกาสของเราจะแสดงในตารางนี้`,
+      `Your score and chances appear here once every course is filled in (${COURSES.length - filled} to go)`);
+  for (const tr of $('tbody').children) {
+    const d = DEPTS.find(x => x.code === tr.dataset.dept);
+    const r = results[d.code];
+    const td = tr.querySelectorAll('td');
+    tr.classList.toggle('dream', d.code === state.dream);
+    td[0].textContent = done ? one(r.score) : '–';
+    td[2].textContent = done ? `${one(r.chance)}%` : '–';
+    td[4].textContent = done ? `${one(r.chance_average)}%` : '–';
+    td[5].textContent = done ? r.level[state.lang].row : '–';
+  }
+
+  $('clear').hidden = !filled && !undo;
+  $('clear').textContent = undo ? t('กู้เกรดที่ล้างไป', 'Bring back cleared grades') : t('ล้างเกรดทั้งหมด', 'Clear all grades');
+}
+
+/* ===== Events ===== */
+let undo = null; // grades from before the last clear
+
+$('lang').addEventListener('change', e => { state.lang = e.target.value; save(); build(); render(); });
+$('depts').addEventListener('change', e => { state.dream = e.target.value; save(); render(); });
+$('track').addEventListener('change', e => { state.track = e.target.value; save(); renderTerms(); render(); });
+$('terms').addEventListener('click', e => {
+  const el = e.target.closest('input[data-course]');
+  if (!el) return;
+  const id = el.dataset.course;
+  if (state.grades[id] === el.value) delete state.grades[id];
+  else state.grades[id] = el.value;
+  undo = null;
+  save(); render();
+});
+$('rows').addEventListener('click', e => {
+  const row = e.target.closest('.row');
+  if (row) { state.dream = row.dataset.dept; save(); render(); }
+});
+$('clear').addEventListener('click', () => {
+  if (undo) { state.grades = undo; undo = null; }
+  else { undo = state.grades; state.grades = {}; }
+  save(); render();
+});
+
+new IntersectionObserver(([entry]) => $('dock').toggleAttribute('data-hidden', entry.isIntersecting || entry.boundingClientRect.top < 0),
+  { rootMargin: '0px 0px -120px' }).observe($('result'));
+
+/* ===== Start ===== */
+async function start() {
+  document.documentElement.lang = state.lang;
+  try {
+    await startPython();
+    restore();
+    build();
+    render();
+    document.body.classList.add('ready');
+  } catch (error) { showProblem(error); }
+}
+start();
+</script>
+</body>
+</html>

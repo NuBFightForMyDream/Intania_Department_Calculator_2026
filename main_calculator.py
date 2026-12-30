@@ -113,38 +113,38 @@ for (each_dept , weight_list) in weights.items() : # create sum_score var. (rese
     # store the score in score_each_dep dict 
     yourscore_dict[each_dept] = sum_score 
     
-# Step 5 : Calculate possibilities for each department # Logic : based on 6-year data backward , we'll calculate 2 ways \
+# Step 5 : Calculate possibilities for each department # Logic : based on 8-year data backward , we'll calculate 2 ways \
     # 1st way : calculate by average of min_score 
     # 2nd way : calculate by weighted min_score (more accurate) 
     
 # 5.1 : create dict for storing minscore of each department 
-minscore_dict = {    "Computer Engineering (CP) 💻"       : [125 , 136 , 140 , 141.5 , 153 , 115 , 139.5] , 
-                     "Electrical Engineering (EE) ⚡"     : [107 , 118.5 , 121 , 110 , 124 , 87.5 , 120] , 
-                     "Industrial Engineering (IE) 🏭"     : [98 , 107 , 115.5 ,112 , 116.5 , 98.5 , 100] , 
-                     "Mechanical Engineering (ME) ⚙️"     : [100 , 99 , 102.5 , 88 , 93.5 , 79.5 , 90] , 
-                     "Civil Engineering (CE) ⛑️"          : [78.5 , 87.5 , 90 , 74.5 , 76 , 7.5 , 66] , 
-                     "Metallurgical Engineering (MT) 🦾"  : [35 , 58.5 , 35 , 64 , 49.5 , 39 , 45] , 
-                     "Chemical Engineering (CHE) 🧪"      : [77.5 , 63 , 41.5 , 34 , 66.5 , 57.5 , 73] , 
-                     "Petroleum Engineering (PE) ⚗️"      : [94.5 , 90 , 87.5 , 74 , 97.5, 74.5 , 88.5] , 
-                     "Environmental Engineering (ENV) 🌲" : [82 , 76.5 , 90 , 80.5 , 81.5 , 77.5 , 77] , 
-                     "Survey Engineering (SV) 🔎"         : [69 , 66.5 , 84.5 , 101 , 35.5 , 55.5 , 103] , 
-                     "Automotive Engineering (AE) 🚗"     : [76.5 , 88 , 87.5 , 71.5 , 76 , 70.5 , 77.5] } 
+minscore_dict = {    "Computer Engineering (CP) 💻"       : [125 , 136 , 140 , 141.5 , 153 , 115 , 139.5 , 113] , 
+                     "Electrical Engineering (EE) ⚡"     : [107 , 118.5 , 121 , 110 , 124 , 87.5 , 120 , (1.1 * 123.5)] , 
+                     "Industrial Engineering (IE) 🏭"     : [98 , 107 , 115.5 , 112 , 116.5 , 98.5 , 100 , 113] , 
+                     "Mechanical Engineering (ME) ⚙️"     : [100 , 99 , 102.5 , 88 , 93.5 , 79.5 , 90 , 93] , 
+                     "Civil Engineering (CE) ⛑️"          : [78.5 , 87.5 , 90 , 74.5 , 76 , 7.5 , 66 , 65.5] , 
+                     "Metallurgical Engineering (MT) 🦾"  : [35 , 58.5 , 35 , 64 , 49.5 , 39 , 45 , 54] , 
+                     "Chemical Engineering (CHE) 🧪"      : [77.5 , 63 , 41.5 , 34 , 66.5 , 57.5 , 73 , 87] , 
+                     "Petroleum Engineering (PE) ⚗️"      : [94.5 , 90 , 87.5 , 74 , 97.5 , 74.5 , 88.5 , 86] , 
+                     "Environmental Engineering (ENV) 🌲" : [82 , 76.5 , 90 , 80.5 , 81.5 , 77.5 , 77 , 83] , 
+                     "Survey Engineering (SV) 🔎"         : [69 , 66.5 , 84.5 , 101 , 35.5 , 55.5 , 103 , 93.5] , 
+                     "Automotive Engineering (AE) 🚗"     : [76.5 , 88 , 87.5 , 71.5 , 76 , 70.5 , 77.5 , 82] } 
                      
 # 5.2 : calculate average minscore for each department 
 avg_minscore_dict = { dept : np.mean(minscore_list) for dept , minscore_list in minscore_dict.items() } 
 
 # 5.3 : create dict for storing weighted minscore of each department 
-weighted_minscore_dict = { "Computer Engineering (CP) 💻"       : (0 * 125  + 0.05 * 136      + 0.15 * 140     + 0.15 * 141.5  + 0.5 * 153  + 0 * 115   + 0.15 * 139.5) , 
-                           "Electrical Engineering (EE) ⚡"     :  (0.05 * 107  + 0.2 * 118.5  + 0.2 * 121     + 0.05 * 110     + 0.3 * (124 + (0.1*124))  + 0 * 87.5 +  0.2 * 120) , 
-                           "Industrial Engineering (IE) 🏭"     : (0.1 * 98    + 0.4 * 107     + 0.1 * 115.5    + 0.1 * 112     + 0.1 * 116.5   + 0.1 * 98.5   + 0.1 * 100) , 
-                           "Mechanical Engineering (ME) ⚙️"     : (0.25 * 100  + 0.05 * 99     + 0.25 * 102.5    + 0.05 * 88     + 0.15 * 93.5   + 0.05 * 79.5   + 0.2 * 90) , 
-                           "Civil Engineering (CE) ⛑️"          : (0.15 * 78.5 + 0.15 * 87.5   + 0.15 * 90      + 0.15 * 74.5   + 0.15 * 76     + 0 * 7.5      + 0.25 * 66) , 
-                           "Metallurgical Engineering (MT) 🦾"  : (0.033 * 35  + 0.1 * 58.5    + 0.033 * 35     + 0.2 * 64      + 0.3 * 49.5    + 0.033 * 39   + 0.3 * 45) , 
-                           "Chemical Engineering (CHE) 🧪"      : (0.3 * 77.5  + 0.1 * 63      + 0 * 41.5       + 0 * 34        + 0.15 * 66.5   + 0.15 * 57.5  + 0.3 * 73) , 
-                           "Petroleum Engineering (PE) ⚗️"      : (0.25 * 94.5 + 0.05 * 90     + 0.2 * 87.5     + 0.025 * 74    + 0.25 * 97.5    + 0.025 * 74.5 + 0.2 * 88.5) , 
-                           "Environmental Engineering (ENV) 🌲" : (0.15 * 82   + 0.15 * 76.5   + 0.05 * 90      + 0.15 * 80.5   + 0.15 * 81.5   + 0.15 * 77.5  + 0.2 * 77) , 
-                           "Survey Engineering (SV) 🔎"         : (0.0625 * 69 + 0.0625 * 66.5 + 0.2 * 84.5     + 0.3 * 101     + 0  * 35.5     + 0.075  * 55.5 + 0.3 * 103) , 
-                           "Automotive Engineering (AE) 🚗"     : (0.033 * 76.5 + 0.3 * 88     + 0.3 * 87.5     + 0.033 * 71.5  + 0.15 * 76     + 0.033 * 70.5  + 0.15 * 77.5) } 
+weighted_minscore_dict = { "Computer Engineering (CP) 💻"       : (0.25 * 125 + 0.025 * 136 + 0.025 * 140 + 0.025 * 141.5 + 0.05 * 153 + 0.3 * 115 + 0.025 * 139.5 + 0.3 * 113) , 
+                           "Electrical Engineering (EE) ⚡"     : (0.025 * 107 + 0.1 * 118.5 + 0.1 * 121 + 0.025 * 110 + 0.1 * 124 + 0 * 87.5 + 0.1 * 120 + 0.55 * (1.1 * 123.5)) , 
+                           "Industrial Engineering (IE) 🏭"     : (0.025 * 98 + 0.025 * 107 + 0.2 * 115.5 + 0.2 * 112 + 0.2 * 116.5 + 0.025 * 98.5 + 0.025 * 100 + 0.3 * 113) , 
+                           "Mechanical Engineering (ME) ⚙️"     : (0.2 * 100 + 0.1 * 99 + 0.2 * 102.5 + 0.025 * 88 + 0.15 * 93.5 + 0.025 * 79.5 + 0.15 * 90 + 0.15 * 93) , 
+                           "Civil Engineering (CE) ⛑️"          : (0.075 * 78.5 + 0.075 * 87.5 + 0.075 * 90 + 0.075 * 74.5 + 0.075 * 76 + 0 * 7.5 + 0.3125 * 66 + 0.3125 * 65.5) , 
+                           "Metallurgical Engineering (MT) 🦾"  : (0.04 * 35 + 0.3 * 58.5 + 0.04 * 35 + 0.2 * 64 + 0.04 * 49.5 + 0.04 * 39 + 0.04 * 45 + 0.3 * 54) , 
+                           "Chemical Engineering (CHE) 🧪"      : (0.15 * 77.5 + 0.1 * 63 + 0.05 * 41.5 + 0.05 * 34 + 0.125 * 66.5 + 0.125 * 57.5 + 0.15 * 73 + 0.25 * 87) , 
+                           "Petroleum Engineering (PE) ⚗️"      : (0.12 * 94.5 + 0.12 * 90 + 0.12 * 87.5 + 0.12 * 74 + 0.12 * 97.5 + 0.12 * 74.5 + 0.12 * 88.5 + 0.16 * 86) , 
+                           "Environmental Engineering (ENV) 🌲" : (0.25 * 82 + 0.033 * 76.5 + 0.2 * 90 + 0.1 * 80.5 + 0.1 * 81.5 + 0.033 * 77.5 + 0.033 * 77 + 0.25 * 83) , 
+                           "Survey Engineering (SV) 🔎"         : (0.06 * 69 + 0.06 * 66.5 + 0.06 * 84.5 + 0.2 * 101 + 0.06 * 35.5 + 0.06 * 55.5 + 0.2 * 103 + 0.3 * 93.5) , 
+                           "Automotive Engineering (AE) 🚗"     : (0.07 * 76.5 + 0.2 * 88 + 0.2 * 87.5 + 0.07 * 71.5 + 0.07 * 76 + 0.07 * 70.5 + 0.07 * 77.5 + 0.25 * 82) } 
                            
 # Step 6 : calculate possibility for each department (2 ways) 
 # Formula : possibility = 100 + ( (got - avg) / avg * 400 ) when ( (got - avg)/avg is difference) 
